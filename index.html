@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Education-services GST exemption &amp; fee-invoice classifier · Open MSME</title>
+  <meta name="description" content="Classify each fee head of a school, coaching centre or skilling provider in India as GST-exempt or taxable, with the notification entry and the reasoning, then print the right fee document: tax invoice, bill of supply or invoice-cum-bill of supply.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Education-services GST exemption &amp; fee-invoice classifier · Open MSME">
+  <meta property="og:description" content="Is this fee exempt or 18%? Supplier first, then course, then fee head, with the notification entry for each answer and a fee document to print.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">education GST</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Education &amp; skilling · India</div>
+        <h1>Education-services GST exemption &amp; fee-invoice classifier</h1>
+        <p class="lede">Is this fee exempt or 18%? Say what kind of supplier you are, then which course, then each fee head. Every answer gives the notification entry and the reasoning, and the tool picks the right fee document to print.</p>
+        <div class="who">
+          <span class="pill">Schools, coaching centres, skilling providers</span>
+          <span class="pill reg">Notification 12/2017-CT(Rate) entries 66, 69, 12A</span>
+          <span class="pill">Data stays in this browser</span>
+        </div>
+        <nav class="jump" aria-label="Sections">
+          <a href="#supplier">1 · Supplier</a>
+          <a href="#fees">2 · Fee heads</a>
+          <a href="#payer">3 · Student &amp; document</a>
+          <a href="#result">4 · Fee document</a>
+          <a href="#rates">Rates &amp; sources</a>
+        </nav>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="banner" id="store-bad" role="alert" hidden>
+        <p><b>Your saved data could not be read.</b> It has been kept, untouched, in this browser under the name <code>omsme-edu-gst-v1-unreadable</code>. Nothing will be saved until you choose to start fresh.</p>
+        <button class="btn ghost" id="store-fresh" type="button">Start fresh (keeps the unreadable copy)</button>
+      </div>
+
+      <section class="card block" id="supplier">
+        <h2>1 · Who is supplying?</h2>
+        <p class="fine">Decide this first: the exemption depends on who supplies the service, then on the course, then on the fee head.</p>
+        <div class="field">
+          <label for="p-kind">Kind of supplier</label>
+          <select id="p-kind">
+            <option value="">Choose one</option>
+            <option value="school">School: pre-school to higher secondary or equivalent</option>
+            <option value="recognised">College / institute: course leads to a qualification recognised by Indian law</option>
+            <option value="iti">ITI / ITC, or a Modular Employable Skill course provider</option>
+            <option value="ncvet">NSDC, NCVET, or an NCVET-recognised awarding body, assessment agency or accredited training body</option>
+            <option value="tp">Training partner approved by NSDC</option>
+            <option value="coaching">Coaching centre, tuition class, test-prep or other private training</option>
+            <option value="unsure">Not sure</option>
+          </select>
+          <p class="fine" id="p-kind-msg" aria-live="polite"></p>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="p-name">Legal / trade name</label><input type="text" id="p-name" autocomplete="organization"></div>
+          <div class="field"><label for="p-addr">Address</label><input type="text" id="p-addr" autocomplete="street-address"></div>
+        </div>
+        <fieldset class="field plain">
+          <legend>Registered under GST?</legend>
+          <label class="check"><input type="radio" name="p-reg" value="yes" checked> Yes, I have a GSTIN</label>
+          <label class="check"><input type="radio" name="p-reg" value="no"> No: I am not registered</label>
+        </fieldset>
+        <div class="field" id="p-gstin-box"><label for="p-gstin">Your GSTIN</label><input type="text" id="p-gstin" maxlength="15" autocomplete="off" spellcheck="false" placeholder="15 characters, e.g. 29XXXXX0000X1Z5"><p class="fine" id="p-gstin-msg" aria-live="polite"></p></div>
+      </section>
+
+      <section class="card block" id="fees">
+        <h2>2 · Fee heads</h2>
+        <p class="fine">One row per head on this fee document. Amounts in rupees, e.g. <code>25000</code>, <code>25,000</code> or <code>1,25,000.50</code>.</p>
+        <div id="lines"></div>
+        <div class="btnrow"><button class="btn ghost" id="add-line" type="button">Add a fee head</button></div>
+      </section>
+
+      <section class="card block" id="payer">
+        <h2>3 · Student / payer and document</h2>
+        <div class="row3">
+          <div class="field"><label for="d-date">Document date</label><div class="inline"><input type="date" id="d-date"><button class="btn ghost" id="d-today" type="button">Today</button></div></div>
+          <div class="field"><label for="d-serial">Document number <span class="hint">up to 16: letters, digits, - /</span></label><input type="text" id="d-serial" maxlength="16" spellcheck="false" placeholder="e.g. FEE/26-27/001"></div>
+          <div class="field" id="d-serial2-box" hidden><label for="d-serial2">Bill of supply number <span class="hint">a second document is needed</span></label><input type="text" id="d-serial2" maxlength="16" spellcheck="false" placeholder="e.g. BOS/26-27/001"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r-name">Student or payer name</label><input type="text" id="r-name" autocomplete="off"></div>
+          <div class="field"><label for="r-addr">Address</label><input type="text" id="r-addr" autocomplete="off"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r-state">State on the address record <span class="hint">decides CGST + SGST or IGST</span></label><select id="r-state"><option value="">Not on record</option></select></div>
+          <div class="field"><label for="r-gstin">Payer GSTIN <span class="hint">only if a registered business pays</span></label><input type="text" id="r-gstin" maxlength="15" autocomplete="off" spellcheck="false"></div>
+        </div>
+      </section>
+
+      <section class="card block" id="result" aria-live="polite">
+        <h2>4 · Fee document</h2>
+        <div class="result-primary">
+          <div class="k" id="res-k">Document</div>
+          <div class="v" id="res-v">—</div>
+          <div class="sub" id="res-sub">Fill in sections 1 to 3.</div>
+        </div>
+        <div class="errors" id="res-err" hidden></div>
+        <div class="issues" id="res-iss" hidden></div>
+        <div class="notelist" id="res-notes" hidden></div>
+        <div class="docs" id="docs"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="print" type="button">Print / Save PDF</button>
+          <button class="btn ghost" id="new-doc" type="button">New document (keeps section 1)</button>
+        </div>
+        <p class="fine">Nothing is filed or sent anywhere. The document number is yours to keep in sequence: this tool does not keep a register of issued documents.</p>
+      </section>
+
+      <section class="card block" id="rates">
+        <h2>Rates &amp; sources</h2>
+        <p class="fine">Every rate the tool applies is here. Rates marked <b>unconfirmed</b> stamp the document DRAFT until you tick "I have checked this rate" against the fee. If you edit a rate, it counts as unconfirmed too.</p>
+        <div class="tablewrap" tabindex="0">
+          <table class="breakdown edit" id="rate-table">
+            <thead><tr><th>What it covers</th><th class="num">Rate %</th><th>Status</th><th>Reference and source</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="btnrow"><button class="btn ghost" id="rates-reset" type="button">Restore default rates</button></div>
+        <p class="fine bad" id="rates-msg" aria-live="polite"></p>
+        <h3 class="sub3">Fixed rules (from the notification text)</h3>
+        <ul class="rules" id="fixed-rules"></ul>
+      </section>
+
+      <section class="prose">
+        <h2>How it decides</h2>
+        <p><strong>Supplier first.</strong> Only an "educational institution" can use entry 66(a) of Notification 12/2017-Central Tax (Rate). Paragraph 2(y) of the notification defines it as an institution providing (i) pre-school to higher-secondary education, (ii) education as part of a curriculum for a qualification recognised by Indian law, or (iii) education as part of an approved vocational education course. A coaching centre is not one, even when it teaches the school syllabus.</p>
+        <p><strong>Then the course.</strong> A college's certificate or add-on course that does not lead to the recognised qualification is taxable. So is an ITI's course outside the approved vocational courses. Skill training by NSDC, NCVET and NCVET-recognised awarding bodies, assessment agencies and accredited training bodies is nil-rated under entry 69 from 10 Oct 2024. So is training by NSDC-approved training partners from 16 Jan 2025. In each case the course must be under an NSDC scheme, the NSCMRS, or an NSQF-aligned qualification with an NCVET-approved package. Keep the proof of accreditation: the tool asks for its reference.</p>
+        <p><strong>Then the fee head.</strong> Coaching and test preparation are 18% whoever supplies them. An eligible institution's own hostel, mess and transport for its own students fall under entry 66(a). Anyone else's hostel is exempt under entry 12A only up to ₹20,000 per person per month for a stay of at least 90 days. Books are goods, so they follow their own rate. A fee the tool has no rule for is treated as 18% until shown otherwise. It is never shown as exempt by default.</p>
+        <p><strong>The document.</strong> If you are not registered, you may not collect GST: you get a fee receipt. If you are registered, exempt fees alone go on a bill of supply (rule 49) and taxable fees on a tax invoice (rule 46). A mix for an unregistered student or parent goes on one invoice-cum-bill of supply (rule 46A). A mix for a registered payer needs two documents. The place of supply follows section 12(2) of the IGST Act: the payer's GSTIN state, otherwise the state on the address record, otherwise your own state. A different state means IGST instead of CGST + SGST.</p>
+        <p><strong>Arithmetic.</strong> Money is held in whole paise, never in floating point. Tax is rounded half-up to the paisa on each line. For a fee that already includes GST, the tax is backed out so that value plus tax equals the fee exactly.</p>
+
+        <details class="assumptions">
+          <summary>What it does not do</summary>
+          <p>It does not file returns, generate an e-invoice (IRN), or keep a register of issued documents, and it does not track the registration threshold or your turnover. It does not decide composite or bundled supplies (say, one inseparable boarding-school fee). It does not classify a contractor's supply billed directly to students, the entrance-examination fee in entry 66(aa), or supplies to an institution under entry 66(b). It holds no goods rates beyond printed books and notebooks, and those are unconfirmed.</p>
+          <p>Every answer is a reading of the rules as of 29 Dec 2026, not legal advice. Advance rulings on coaching and skilling differ from state to state. Check doubtful cases with your tax adviser.</p>
+          <p>Data is kept only in this browser's local storage, on this device. Anyone who uses this browser profile can read it. Clearing site data erases it.</p>
+        </details>
+        <p class="fine">Related Open MSME tools: <a href="https://sreenivas-sadhu-prabhakara.github.io/fee-installment-dropout-risk-tracker/">fee instalment &amp; dropout-risk tracker</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/skilling-scheme-batch-milestone-payment/">skilling-scheme milestone payments</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/offline-hsn-sac-gst-rate-finder/">HSN / SAC rate finder</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/education-services-gst-exemption-fee">Source</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/edu.js"></script>
+  <script src="assets/layout.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

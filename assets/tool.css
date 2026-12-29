@@ -1,0 +1,92 @@
+/* Tool-specific layout on top of the shared Open MSME style.css. */
+.row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+@media (max-width:640px){ .row3, .row2 { grid-template-columns:1fr; } }
+.fine { font-size:.8rem; color:var(--ink-3); margin:4px 0 0; }
+.fine.bad, .bad { color:var(--bad); }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.block { margin:28px 0; }
+.cols.calc { padding:0; }
+.sub3 { font-size:.95rem; margin:18px 0 8px; }
+.tablewrap { overflow-x:auto; position:relative; } /* keeps the .sr label inside the scroller */
+
+.jump { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:18px; font-size:.88rem; }
+
+textarea, input[type=date] {
+  width:100%; font:inherit; font-size:.95rem; padding:10px 13px; border-radius:9px;
+  border:1px solid var(--line-2); background:var(--surface); color:var(--ink);
+}
+textarea:focus, input[type=date]:focus { outline:2px solid var(--tool); outline-offset:1px; border-color:var(--tool); }
+.check { display:flex; gap:8px; align-items:flex-start; font-size:.9rem; color:var(--ink-2); margin:4px 0 14px; cursor:pointer; }
+.check input { margin-top:4px; accent-color:var(--tool); }
+fieldset.plain { border:none; padding:0; margin:0 0 14px; }
+fieldset.plain legend { font-size:.85rem; font-weight:600; color:var(--ink-2); margin-bottom:8px; padding:0; }
+
+table.edit td { padding:6px 4px; vertical-align:middle; }
+table.edit input[type=text], table.edit input[type=number], table.edit input[type=date] { padding:8px 9px; font-size:.88rem; min-width:90px; }
+table.edit th { font-size:.78rem; color:var(--ink-2); white-space:nowrap; }
+.btn.rm { padding:6px 11px; }
+.btn:disabled { opacity:.45; cursor:not-allowed; filter:none; }
+
+.errors { font-size:.85rem; color:var(--bad); background:color-mix(in srgb,var(--bad) 7%,var(--surface)); border:1px solid color-mix(in srgb,var(--bad) 30%,var(--line)); border-radius:8px; padding:10px 14px; margin:14px 0; }
+.errors ul { margin:6px 0 0; padding-left:18px; }
+
+.banner { background:color-mix(in srgb,var(--bad) 7%,var(--surface)); border:1px solid color-mix(in srgb,var(--bad) 35%,var(--line)); border-radius:var(--radius); padding:14px 18px; margin:24px 0 0; color:var(--ink); }
+.banner p { margin:0 0 10px; }
+.inline { display:flex; gap:8px; }
+.inline input { flex:1; min-width:0; }
+.issues, .notelist { font-size:.85rem; color:var(--ink); background:var(--surface-2); border:1px solid var(--line); border-left:3px solid var(--warn); border-radius:8px; padding:10px 14px; margin:14px 0; }
+.notelist { border-left-color:var(--line-2); }
+.issues ul, .notelist ul { margin:6px 0 0; padding-left:18px; }
+
+/* fee lines */
+.line { border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:0 0 14px; background:var(--surface); }
+.linehead { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; }
+.linehead h3 { margin:0; font-size:.98rem; }
+.verdict { border-top:1px dashed var(--line-2); padding-top:10px; margin-top:4px; font-size:.88rem; color:var(--ink-2); }
+.badge { display:inline-block; font-weight:700; color:var(--ink); padding:4px 10px; border-radius:6px; background:var(--surface-2); border-left:4px solid var(--line-2); }
+.badge.s-ok { border-left-color:var(--ok); }
+.badge.s-tax { border-left-color:var(--warn); }
+.badge .hint { font-weight:400; color:var(--ink-2); }
+.ref { margin:8px 0 4px; }
+.warnt { color:var(--bad); font-weight:600; }
+.why { margin:4px 0 8px; padding-left:18px; }
+.confirm { margin:8px 0 0; color:var(--ink); font-weight:600; }
+.rules { font-size:.86rem; color:var(--ink-2); padding-left:18px; }
+#rate-table input { min-width:70px; max-width:90px; text-align:right; }
+
+/* rendered fee document */
+.doc { position:relative; border:1px solid var(--line-2); border-radius:var(--radius); padding:18px; margin-top:16px; background:var(--surface); }
+.doc.is-draft { border-style:dashed; }
+.stamp { margin:0 0 12px; padding:8px 12px; border:2px solid var(--bad); border-radius:6px; color:var(--bad); font-weight:800; letter-spacing:.02em; }
+.dochead { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-bottom:2px solid var(--tool); padding-bottom:10px; margin-bottom:12px; }
+.dochead h3 { margin:0; font-size:1.2rem; }
+.docright { font-size:.85rem; text-align:right; color:var(--ink-2); }
+.parties { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:10px 0; font-size:.9rem; overflow-wrap:anywhere; }
+.dk { font-size:.78rem; color:var(--ink-3); }
+.exnote { font-size:.78rem; color:var(--ink-2); margin-top:3px; }
+.doctable th { font-size:.76rem; color:var(--ink-2); white-space:nowrap; }
+.doctable td { font-size:.85rem; vertical-align:top; }
+.totals { max-width:380px; margin:12px 0 0 auto; }
+.sign { margin-top:28px; text-align:right; font-size:.85rem; color:var(--ink-2); }
+.layoutnote { font-size:.74rem; color:var(--ink-3); border-top:1px solid var(--line); padding-top:8px; margin-top:14px; }
+
+/* On a phone each row of a table stacks, every value beside its label, so nothing is cut mid-number. */
+@media screen and (max-width:640px) {
+  .parties { grid-template-columns:1fr; }
+  .doctable thead, #rate-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .doctable tr, #rate-table tr { display:block; border-bottom:2px solid var(--line-2); padding:6px 0; }
+  .doctable td, #rate-table td { display:flex; justify-content:space-between; gap:12px; border:none; padding:4px 2px; text-align:right; }
+  .doctable td::before, #rate-table td::before { content:attr(data-label); color:var(--ink-3); font-size:.78rem; text-align:left; flex:0 0 auto; }
+  .doctable td[data-label=Description] { display:block; text-align:left; }
+  .doctable td[data-label=Description]::before { display:block; }
+  #rate-table td { flex-wrap:wrap; text-align:left; }
+}
+
+@media print {
+  .hero, .banner, #supplier, #fees, #payer, #rates, .prose, #result > :not(.docs) { display:none !important; }
+  #result { border:none; padding:0; margin:0; }
+  .doc { border:none; padding:0; break-inside:avoid; }
+  .doc + .doc { break-before:page; }
+  .tablewrap { overflow:visible; }
+  .stamp { color:#000; border-color:#000; }
+}

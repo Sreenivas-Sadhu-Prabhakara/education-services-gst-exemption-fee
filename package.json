@@ -1,0 +1,6 @@
+{
+  "name": "education-services-gst-exemption-fee",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
