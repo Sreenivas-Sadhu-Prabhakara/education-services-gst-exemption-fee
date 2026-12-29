@@ -6,6 +6,8 @@
   "use strict";
   var RULES = (typeof module !== "undefined" && module.exports) ? require("./rules.js") : root.EduRules;
   var BP = 10000n;
+  // Lookups keyed by a choice have no prototype, so an unknown choice such as "constructor" is refused, never matched.
+  function dict(o) { return Object.assign(Object.create(null), o); }
 
   // ---------- numbers ----------
 
@@ -56,7 +58,7 @@
   // ---------- GSTIN ----------
 
   var CH = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  var STATES = {
+  var STATES = dict({
     "01": "Jammu and Kashmir", "02": "Himachal Pradesh", "03": "Punjab", "04": "Chandigarh", "05": "Uttarakhand",
     "06": "Haryana", "07": "Delhi", "08": "Rajasthan", "09": "Uttar Pradesh", "10": "Bihar", "11": "Sikkim",
     "12": "Arunachal Pradesh", "13": "Nagaland", "14": "Manipur", "15": "Mizoram", "16": "Tripura", "17": "Meghalaya",
@@ -64,8 +66,8 @@
     "24": "Gujarat", "26": "Dadra and Nagar Haveli and Daman and Diu", "27": "Maharashtra", "29": "Karnataka",
     "30": "Goa", "31": "Lakshadweep", "32": "Kerala", "33": "Tamil Nadu", "34": "Puducherry",
     "35": "Andaman and Nicobar Islands", "36": "Telangana", "37": "Andhra Pradesh", "38": "Ladakh"
-  };
-  var UTGST = { "04": 1, "26": 1, "31": 1, "35": 1, "38": 1 }; // UTs without a legislature levy UTGST
+  });
+  var UTGST = dict({ "04": 1, "26": 1, "31": 1, "35": 1, "38": 1 }); // UTs without a legislature levy UTGST
 
   function gstinCheckChar(first14) {
     var sum = 0;
@@ -86,7 +88,7 @@
 
   // ---------- classification ----------
 
-  var KINDS = {
+  var KINDS = dict({
     school: "School: pre-school to higher secondary or equivalent",
     recognised: "College or institute whose course leads to a qualification recognised by Indian law",
     iti: "ITI / ITC or Modular Employable Skill course provider (approved vocational education course)",
@@ -94,9 +96,9 @@
     tp: "Training partner approved by NSDC",
     coaching: "Coaching centre, tuition class, test-prep or other private training",
     unsure: "Not sure"
-  };
-  var ELIGIBLE = { school: 1, recognised: 1, iti: 1 }; // "educational institution", para 2(y)
-  var HEADS = {
+  });
+  var ELIGIBLE = dict({ school: 1, recognised: 1, iti: 1 }); // "educational institution", para 2(y)
+  var HEADS = dict({
     tuition: "Tuition / course fee",
     coaching: "Coaching, tuition class or test preparation",
     skill: "Vocational / skill course fee",
@@ -105,12 +107,12 @@
     books: "Books and study material",
     transport: "Transport",
     other: "Other fee"
-  };
-  var SCHEMES = {
+  });
+  var SCHEMES = dict({
     nsdp: "National Skill Development Programme, or another scheme run by NSDC",
     nscmrs: "A course under the National Skill Certification and Monetary Reward Scheme",
     nsqf: "An NSQF-aligned qualification with an NCVET-approved qualification package"
-  };
+  });
 
   function rateOf(rules, key) {
     var r = rules.rates[key];
@@ -145,7 +147,7 @@
 
     if (head === "tuition") {
       if (kind === "school") {
-        var sac = { pre: "999210", primary: "999220" }[line.level] || "999231";
+        var sac = line.level === "pre" ? "999210" : line.level === "primary" ? "999220" : "999231";
         return exempt(e66, [
           "Your institution provides pre-school to higher-secondary education, so it is an educational institution (para 2(y)(i)).",
           "Tuition to its own students is exempt under entry 66(a)."
@@ -276,7 +278,6 @@
       else { rcReg = true; posState = rg.state; }
     } else if (rc.state && STATES[rc.state]) posState = rc.state;
     else if (p.registered) notes.push("No state on record for the student or payer: the place of supply is your own state (section 12(2)(b)(ii), IGST Act).");
-    var inter = !!(p.registered && supplierState && posState && posState !== supplierState);
 
     var lines = [];
     (input.lines || []).forEach(function (ln, i) {
@@ -295,18 +296,48 @@
       var c = classify({ head: ln.head, level: ln.level, qualifies: !!ln.qualifies, scheme: ln.scheme, proof: ln.proof, monthly: monthly, days: days, bookType: ln.bookType }, p.kind, isISODate(date) ? date : rules.validFrom, rules);
       if (c.status === "refused") { errors.push("Fee " + n + ": " + c.why[0]); return; }
       var rateBp = p.registered ? c.rateBp : 0n;
-      var t = lineTax(amt.value, rateBp, !!ln.inclusive && p.registered, inter);
       var sac = String(ln.sac || "").trim() || c.sac;
       var confirmed = !p.registered || c.ruleStatus === "sourced" || String(ln.confirmed || "") === confirmKey(c, ln.head, p.kind);
       var row = { n: n, head: ln.head, desc: String(ln.desc || "").trim() || HEADS[ln.head], amount: amt.value, cls: c, sac: sac, confirmed: confirmed,
-                  rateBp: rateBp, taxable: t.taxable, cgst: t.cgst, sgst: t.sgst, igst: t.igst, tax: t.tax, total: t.taxable + t.tax,
-                  roundedToZero: rateBp > 0n && t.tax === 0n };
+                  rateBp: rateBp, inclusive: !!ln.inclusive && p.registered };
       lines.push(row);
       if (!confirmed) issues.push("Fee " + n + " (" + row.desc + "): the " + formatRate(c.rateBp) + " rate is " + ({ secondary: "from secondary sources only", guidance: "a cautious default, not a rule", edited: "edited by you" }[c.ruleStatus] || "unconfirmed") + ". Check it, then tick \"I have checked this rate\".");
       c.needs.forEach(function (x) { issues.push("Fee " + n + ": " + x + "."); });
       if (p.registered && !/^\d{4}(\d{2})?(\d{2})?$/.test(sac)) issues.push("Fee " + n + ": enter the SAC / HSN code (4, 6 or 8 digits).");
-      if (row.roundedToZero) notes.push("Fee " + n + " is taxable, but at " + formatINR(amt.value) + " the tax rounds to ₹0.00. Rounding is the reason, not an exemption.");
       if (!p.registered && ln.inclusive) issues.push("Fee " + n + ": you are not registered, so the fee cannot include GST. Untick \"includes GST\".");
+    });
+
+    // Place of supply. Section 12(2) is only the general rule: it does not apply to the services in 12(3) to 12(14).
+    // Hostel (12(3): where the property is), mess (12(4): where performed) and, for a student with no GSTIN,
+    // transport (12(9)(b): where the passenger boards) are placed in the supplier's state.
+    // Training to an unregistered person is placed where it is performed (12(5)(b)): disputed for coaching, so the user decides.
+    var posChoice = false, posAsk = false, general = posState;
+    var taxed = lines.filter(function (l) { return l.rateBp > 0n; });
+    var here = taxed.filter(function (l) { return l.head === "hostel" || l.head === "mess" || (l.head === "transport" && !rcReg); });
+    if (p.registered && supplierState && general && general !== supplierState && taxed.length) {
+      if (here.length === taxed.length) {
+        posState = supplierState;
+        notes.push("Hostel, mess and a student's transport are placed where they are supplied (section 12(3), 12(4) and 12(9)(b), IGST Act), taken here as your own state: CGST + " + (UTGST[supplierState] ? "UTGST" : "SGST") + ", whatever the payer's state.");
+      } else {
+        if (!rcReg) {
+          posAsk = true;
+          var ch = String(rc.pos || "");
+          if (ch === "here:" + general) { posState = supplierState; notes.push("Place of supply: your state, where the classes are given (section 12(5)(b), IGST Act), as you chose in section 3."); }
+          else if (ch === "there:" + general) notes.push("Place of supply: " + STATES[general] + ", the student's address on record (section 12(2)(b)(i), IGST Act), as you chose in section 3.");
+          else {
+            posChoice = true;
+            issues.push("Place of supply: the student's address is in " + STATES[general] + ", not your state, and the rule is disputed. Live classes, in person or online, are training supplied where they are given (section 12(5)(b), IGST Act; Rajasthan advance ruling RAJ/AAR/2025-26/23, 25 Mar 2026): your state, CGST + SGST. Otherwise the general rule, the address on record (section 12(2)(b)), gives IGST. Choose one in section 3, or ask your adviser.");
+          }
+        }
+        if (!posChoice && posState !== supplierState && here.length) errors.push("Hostel, mess and a student's transport are placed in your own state (section 12(3), 12(4) and 12(9)(b), IGST Act), but the other taxable fees here are placed in " + STATES[posState] + ". Put those fees on a separate document.");
+      }
+    }
+    var inter = !!(p.registered && supplierState && posState && posState !== supplierState);
+    lines.forEach(function (row) {
+      var t = lineTax(row.amount, row.rateBp, row.inclusive, inter);
+      row.taxable = t.taxable; row.cgst = t.cgst; row.sgst = t.sgst; row.igst = t.igst; row.tax = t.tax; row.total = t.taxable + t.tax;
+      row.roundedToZero = row.rateBp > 0n && t.tax === 0n;
+      if (row.roundedToZero) notes.push("Fee " + row.n + " is taxable, but at " + formatINR(row.amount) + " the tax rounds to ₹0.00. Rounding is the reason, not an exemption.");
     });
 
     if (!String(p.name || "").trim()) issues.push("Enter your institution's name (section 1).");
@@ -333,7 +364,7 @@
     if (isISODate(date) && date > rules.checked.slice(0, 4) + "-12-31") notes.push("This date is after the year the rules were checked (" + rules.checked + "). Check for later notifications.");
 
     return { ok: !errors.length, errors: errors, issues: issues, notes: notes, lines: lines, docs: docs, draft: !!(errors.length || issues.length),
-             supplierState: supplierState, posState: posState, inter: inter, recipientRegistered: rcReg };
+             supplierState: supplierState, posState: posState, inter: inter, recipientRegistered: rcReg, posChoice: posChoice, posAsk: posAsk, generalPos: general };
   }
 
   // What a "checked" tick is bound to: supplier type, fee head, which rate and its value. Change any and the tick lapses.

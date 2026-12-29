@@ -19,7 +19,7 @@
       },
       residual: {
         bp: 1800, status: "guidance",
-        label: "Hostel, mess, transport or other service by a supplier that is not an eligible institution",
+        label: "Every fee no rule in this tool decides: hostel, mess or transport by a supplier that is not an eligible institution, uniforms, stationery, kits and other fees. One rate for all of them",
         ref: "No rule in this tool decides it. 18% is a cautious default until you or your adviser confirm the right rate",
         sources: []
       },

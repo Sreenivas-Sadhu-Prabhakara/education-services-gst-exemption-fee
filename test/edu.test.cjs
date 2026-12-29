@@ -58,8 +58,8 @@ test("a tax that rounds to nothing is reported as rounding, not as exempt (trap 
 });
 
 test("place of supply: other state on record -> IGST; registered payer -> its GSTIN state; none -> own state", () => {
-  let r = G.compute(base({ recipient: { name: "S", state: "27" }, lines: [{ head: "coaching", amount: "10000" }] }));
-  assert.equal(r.inter, true); assert.equal(r.lines[0].igst, 180000n); assert.equal(r.lines[0].cgst, 0n);
+  let r = G.compute(base({ recipient: { name: "S", state: "27", pos: "there:27" }, lines: [{ head: "coaching", amount: "10000" }] }));
+  assert.equal(r.inter, true); assert.equal(r.lines[0].igst, 180000n); assert.equal(r.lines[0].cgst, 0n); assert.equal(r.draft, false, r.issues.join("|"));
   r = G.compute(base({ recipient: { name: "Co", gstin: MH, state: "29" }, lines: [{ head: "coaching", amount: "10000" }] }));
   assert.equal(r.posState, "27"); assert.equal(r.inter, true);
   r = G.compute(base({ recipient: { name: "S", state: "" }, lines: [{ head: "coaching", amount: "10000" }] }));
@@ -205,4 +205,56 @@ test("layout: DRAFT stamp, exemption notes, no tax columns on a bill of supply, 
   assert.match(html, /not a published form/);
   const draft = base({ lines: [{ head: "other", amount: "100" }] });
   assert.match(L.renderDocs(G.compute(draft), draft), /DRAFT/);
+});
+
+// ---------- Review, 29 Dec 2026 ----------
+
+test("review: section 12(2) is only the general rule — hostel and mess stay in the supplier's state, coaching to an outstation student needs a choice", () => {
+  // unregistered student with a Maharashtra address, live coaching in Karnataka: disputed, so DRAFT until chosen
+  let r = G.compute(base({ recipient: { name: "S", state: "27" }, lines: [{ head: "coaching", amount: "10000" }] }));
+  assert.equal(r.posAsk, true); assert.equal(r.posChoice, true); assert.equal(r.draft, true);
+  assert.ok(r.issues.some((x) => /12\(5\)\(b\)/.test(x) && /12\(2\)\(b\)/.test(x)), r.issues.join("|"));
+  r = G.compute(base({ recipient: { name: "S", state: "27", pos: "here:27" }, lines: [{ head: "coaching", amount: "10000" }] }));
+  assert.equal(r.inter, false); assert.equal(r.posState, "29"); assert.equal(r.lines[0].cgst, 90000n); assert.equal(r.lines[0].sgst, 90000n); assert.equal(r.draft, false, r.issues.join("|"));
+  // a choice made for another state lapses
+  r = G.compute(base({ recipient: { name: "S", state: "32", pos: "here:27" }, lines: [{ head: "coaching", amount: "10000" }] }));
+  assert.equal(r.posChoice, true);
+  // a taxable mess fee paid by a Maharashtra company: 12(4), Karnataka, CGST + SGST, no choice asked
+  const tick = (head) => "coaching:" + head + ":residual:1800";
+  r = G.compute(base({ recipient: { name: "Co", gstin: MH }, lines: [{ head: "mess", amount: "12000", confirmed: tick("mess") }] }));
+  assert.equal(r.inter, false); assert.equal(r.posAsk, false); assert.equal(r.lines[0].cgst, 108000n); assert.ok(r.notes.some((n) => /12\(3\), 12\(4\) and 12\(9\)\(b\)/.test(n)));
+  // a taxable hostel for an outstation student: 12(3), CGST + SGST
+  r = G.compute(base({ recipient: { name: "S", state: "27" }, lines: [{ head: "hostel", amount: "75000", monthly: "25000", days: "90", confirmed: tick("hostel") }] }));
+  assert.equal(r.inter, false); assert.equal(r.lines[0].sgst, 675000n); assert.equal(r.draft, false, r.issues.join("|"));
+  // a student's transport boards here (12(9)(b)); a registered payer's transport follows the payer (12(9)(a))
+  r = G.compute(base({ recipient: { name: "S", state: "27" }, lines: [{ head: "transport", amount: "8000", confirmed: tick("transport") }] }));
+  assert.equal(r.inter, false); assert.equal(r.posAsk, false);
+  r = G.compute(base({ recipient: { name: "Co", gstin: MH }, lines: [{ head: "transport", amount: "8000", confirmed: tick("transport") }] }));
+  assert.equal(r.inter, true);
+  // coaching to the registered company (its state) plus mess (our state) cannot share one document
+  r = G.compute(base({ recipient: { name: "Co", gstin: MH }, lines: [{ head: "coaching", amount: "10000" }, { head: "mess", amount: "12000", confirmed: tick("mess") }] }));
+  assert.equal(r.ok, false); assert.ok(r.errors.some((x) => /separate document/.test(x)));
+  // the same student in the supplier's own state: nothing to choose
+  r = G.compute(base({ lines: [{ head: "coaching", amount: "10000" }] }));
+  assert.equal(r.posAsk, false); assert.equal(r.inter, false);
+});
+
+test("review: an unknown choice sent straight to compute() is refused, never matched as an institution, scheme or state", () => {
+  for (const junk of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+    let r = G.compute(base({ profile: { name: "X", addr: "Y", registered: true, gstin: KA, kind: junk }, lines: [{ head: "hostel", amount: "50000" }] }));
+    assert.equal(r.ok, false, "kind " + junk); assert.ok(r.errors.some((x) => /kind of supplier/.test(x)));
+    r = G.compute(base({ lines: [{ head: junk, amount: "1000" }] }));
+    assert.equal(r.ok, false, "head " + junk);
+    r = G.compute(base({ profile: { name: "X", addr: "Y", registered: true, gstin: KA, kind: "ncvet" }, lines: [{ head: "skill", amount: "1000", scheme: junk, proof: "P1" }] }));
+    assert.equal(r.lines[0].cls.status, "taxable", "scheme " + junk);
+    r = G.compute(base({ recipient: { name: "S", state: junk }, lines: [{ head: "coaching", amount: "1000" }] }));
+    assert.equal(r.inter, false, "state " + junk); assert.equal(r.posState, "29");
+    r = G.compute(base({ profile: { name: "X", addr: "Y", registered: true, gstin: KA, kind: "school" }, lines: [{ head: "tuition", amount: "1000", level: junk }] }));
+    assert.equal(r.lines[0].sac, "999231", "level " + junk);
+  }
+});
+
+test("review: the shared default rate says it also covers uniforms, stationery and kits", () => {
+  assert.match(RULES.rates.residual.label, /uniforms, stationery, kits/);
+  assert.match(RULES.rates.residual.label, /One rate for all of them/);
 });

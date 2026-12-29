@@ -55,7 +55,9 @@ edited on the page. An edited rate counts as unconfirmed.
 | Printed books, HSN 4901: nil | Books are goods and follow their own rate. | Secondary only: <https://razorpay.com/learn/gst-on-books/> (29 Dec 2026) | **unconfirmed** |
 | Exercise books / notebooks, HSN 4820: nil from 22 Sep 2025 | Before that date they are not in the tool's data. | Secondary only: <https://busy.in/gst-rates/paper/> (29 Dec 2026) | **unconfirmed** |
 | Section 32, CGST Act | A supplier that is not registered may not collect GST, so it gets a fee receipt with no tax. | Act text (not re-read for this tool) | sourced in the Act |
-| Rules 46, 46A and 49, CGST Rules; section 12(2), IGST Act | These decide the document type and its particulars, and the place of supply: the payer's GSTIN state, otherwise the state on the address record, otherwise the supplier's state. | Rules and Act (not re-read for this tool) | see *Scope* |
+| Rules 46, 46A and 49, CGST Rules | These decide the document type and its particulars. | Rules (not re-read for this tool) | see *Scope* |
+| Section 12(2), (3), (4) and (5), IGST Act | Place of supply. General rule 12(2): the payer's GSTIN state, otherwise the state on the address record, otherwise the supplier's state. A taxable hostel (12(3), where the property is), mess (12(4), where performed) or a student's transport (12(9)(b), where the passenger boards) is placed in the supplier's state; mixed with fees placed elsewhere, it must go on a separate document. Training to an unregistered person is placed where it is performed (12(5)(b)), so for a student whose address is in another state the document stays DRAFT until you choose 12(5)(b) or 12(2)(b). | CBIC tax information portal, section 12 of the IGST Act, <https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/acts/2017_IGST_Act/active/chapterv/section12_v1.00.html> (29 Dec 2026) | sourced; the choice is **unconfirmed** |
+| Live coaching, in person or online, as training under section 12(5): intra-state | Shown as one side of the choice above, never applied without it. Binds only the applicant. | Rajasthan AAR RAJ/AAR/2025-26/23, 25 Mar 2026 (Allen Career Institute), as summarised at <https://www.patronaccounting.com/case-laws/aar/m-s-allen-career-institute-private-limited-raj-aar-2025-26-23-dated-25-03-2026> (29 Dec 2026); order text not read | **unconfirmed** |
 
 The printed layout is **this tool's own working layout**, listing the particulars it reads in
 rules 46, 46A and 49. It is not a published form. Check it against the current rules before you
@@ -101,7 +103,11 @@ grouped by the six ways the tool could mislead its user:
   generate e-invoices (IRN), or keep a register of issued documents. You keep the document
   numbers in sequence.
 - Goods rates beyond printed books and notebooks (uniforms, stationery, kits) are not held.
-  Enter and confirm them yourself.
+  They share one editable default rate with every other fee the tool has no rule for (hostel,
+  mess and transport by a non-institution, "other"). If two such fees need different rates,
+  put them on separate documents.
+- Transport for a student with no GSTIN is placed where the passenger boards (section 12(9)(b));
+  the tool takes that as your state. For a registered payer it follows the payer (12(9)(a)).
 - Documents dated before 10 Oct 2024 are refused, because the tool's entry 69 rules start then.
 - **Privacy:** what you type stays in this browser's local storage, on this device. Anyone who
   can use this browser profile can read it. If the saved data cannot be read, it is kept under

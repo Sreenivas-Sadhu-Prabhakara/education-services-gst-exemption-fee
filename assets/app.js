@@ -10,7 +10,7 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function blankLine() { return { head: "", desc: "", amount: "", inclusive: false, sac: "", level: "", qualifies: false, scheme: "", proof: "", monthly: "", days: "", bookType: "", confirmed: "" }; }
-  function blankDraft() { return { date: "", serial: "", serial2: "", recipient: { name: "", addr: "", gstin: "", state: "" }, lines: [blankLine()] }; }
+  function blankDraft() { return { date: "", serial: "", serial2: "", recipient: { name: "", addr: "", gstin: "", state: "", pos: "" }, lines: [blankLine()] }; }
   function defaults() { return { v: 1, profile: { kind: "", name: "", addr: "", registered: true, gstin: "" }, rates: {}, draft: blankDraft() }; }
 
   // ---------- storage: an unreadable file is kept and refused, never silently replaced ----------
@@ -193,6 +193,8 @@
   [["r-name", "name"], ["r-addr", "addr"], ["r-gstin", "gstin"], ["r-state", "state"]].forEach(function (f) {
     $(f[0]).addEventListener(f[0] === "r-state" ? "change" : "input", function () { DR.recipient[f[1]] = this.value.trim(); save(); refresh(); });
   });
+  // the choice is stored with the state it was made for, so it lapses when the student's state changes
+  $("r-pos").addEventListener("change", function () { DR.recipient.pos = this.value && last ? this.value + ":" + last.generalPos : ""; save(); refresh(); });
   $("d-today").addEventListener("click", function () { DR.date = today(); $("d-date").value = DR.date; save(); refresh(); });
 
   // ---------- result ----------
@@ -212,6 +214,9 @@
     if (rateErrors.length) { res.errors = rateErrors.concat(res.errors); res.ok = false; res.docs = []; res.draft = true; }
     last = res;
     $("d-serial2-box").hidden = res.docs.length < 2;
+    $("r-pos-box").hidden = !res.posAsk;
+    var pos = String(DR.recipient.pos || "").split(":");
+    $("r-pos").value = res.posAsk && pos[1] === res.generalPos ? pos[0] : "";
     list("res-err", "Cannot build the document yet:", res.errors);
     list("res-iss", "DRAFT until these are resolved:", res.ok ? res.issues : []);
     list("res-notes", "Notes:", res.ok ? res.notes : []);
